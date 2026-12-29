@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070408" />
+  <title>Happy Birthday SIS 😹</title>
+  <style>
+    :root {
+      --bg: #070408;
+      --fg: #f7ecf2;
+      --muted: #c9afc0;
+      --pink: #ff8bc2;
+      --mint: #89f0a4;
+      --gold: #ffe08a;
+      --border: rgba(255, 198, 224, 0.72);
+      --mono: "JetBrains Mono", "Fira Code", "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, "Courier New", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--mono);
+      touch-action: manipulation;
+    }
+
+    body {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 48%, rgba(64, 18, 42, 0.42) 0%, rgba(16, 6, 14, 0.92) 60%, #060307 100%);
+    }
+
+    #scene {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: crosshair;
+      z-index: 1;
+    }
+
+    /* Handmade CRT scanlines (pointer-events none so taps go right through) */
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.018) 0px,
+        rgba(255, 255, 255, 0.018) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      opacity: 0.8;
+    }
+
+    /* Top bar */
+    .hud-top {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 0px) + 16px);
+      left: calc(env(safe-area-inset-left, 0px) + 16px);
+      right: calc(env(safe-area-inset-right, 0px) + 16px);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 5;
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+
+    .hud-top.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .title-tag {
+      font-size: clamp(1.05rem, 4.6vw, 1.45rem);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #fff3f8;
+      text-shadow: 0 0 12px rgba(255, 118, 184, 0.48), 2px 2px 0 rgba(0, 0, 0, 0.85);
+      padding: 6px 14px;
+      border: 1.5px dashed rgba(255, 178, 214, 0.55);
+      background: rgba(12, 6, 13, 0.58);
+      box-shadow: 3px 3px 0 rgba(255, 112, 176, 0.28);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      text-align: center;
+    }
+
+    .cursor {
+      display: inline-block;
+      color: var(--pink);
+      animation: blink 0.95s steps(1, end) infinite;
+      margin-left: 2px;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .replay-btn {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 0px) + 16px);
+      right: calc(env(safe-area-inset-right, 0px) + 14px);
+      z-index: 6;
+      width: 34px;
+      height: 34px;
+      border: 1.5px dashed rgba(255, 198, 224, 0.45);
+      background: rgba(12, 6, 13, 0.62);
+      color: #ffdbe9;
+      font-family: var(--mono);
+      font-size: 1rem;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.75);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.7s ease, transform 0.12s ease, border-color 0.2s ease;
+    }
+
+    .replay-btn.visible {
+      opacity: 0.85;
+      pointer-events: auto;
+    }
+
+    .replay-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0 0 0 rgba(0, 0, 0, 0.75);
+    }
+
+    /* Bottom controls */
+    .hud-bottom {
+      position: fixed;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+      left: calc(env(safe-area-inset-left, 0px) + 16px);
+      right: calc(env(safe-area-inset-right, 0px) + 16px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 5;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+
+    .hud-bottom.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hint {
+      font-size: clamp(0.72rem, 2.9vw, 0.85rem);
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95);
+      background: rgba(8, 4, 9, 0.45);
+      padding: 2px 8px;
+      border-bottom: 1px dotted rgba(255, 198, 224, 0.35);
+    }
+
+    .open-btn {
+      pointer-events: auto;
+      font-family: var(--mono);
+      font-size: clamp(0.84rem, 3.4vw, 0.95rem);
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #fff6fa;
+      background: rgba(24, 10, 22, 0.82);
+      border: 1.5px dashed var(--border);
+      padding: 10px 22px;
+      cursor: pointer;
+      box-shadow: 4px 4px 0 rgba(255, 120, 180, 0.42);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
+    }
+
+    .open-btn:hover {
+      background: rgba(48, 16, 40, 0.88);
+    }
+
+    .open-btn:active {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0 rgba(255, 120, 180, 0.42);
+    }
+
+    /* Frosted-glass letter modal with DIY monospace look */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: rgba(5, 2, 7, 0.62);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding:
+        calc(env(safe-area-inset-top, 0px) + 20px)
+        calc(env(safe-area-inset-right, 0px) + 18px)
+        calc(env(safe-area-inset-bottom, 0px) + 20px)
+        calc(env(safe-area-inset-left, 0px) + 18px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .letter-card {
+      position: relative;
+      width: min(100%, 470px);
+      max-height: 82dvh;
+      overflow-y: auto;
+      background: rgba(24, 12, 24, 0.72);
+      backdrop-filter: blur(18px) saturate(135%);
+      -webkit-backdrop-filter: blur(18px) saturate(135%);
+      border: 2px dashed rgba(255, 198, 224, 0.72);
+      box-shadow: 6px 6px 0 rgba(255, 118, 180, 0.34), 0 18px 44px rgba(0, 0, 0, 0.65);
+      padding: 20px 20px 22px;
+      color: #fff4f9;
+      transform: translateY(14px) rotate(-0.6deg);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .modal-backdrop.open .letter-card {
+      transform: translateY(0) rotate(-0.4deg);
+    }
+
+    .letter-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px dashed rgba(255, 198, 224, 0.42);
+    }
+
+    .letter-title {
+      font-size: clamp(0.95rem, 3.8vw, 1.1rem);
+      font-weight: 700;
+      color: var(--pink);
+      letter-spacing: 0.03em;
+    }
+
+    .close-btn {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #ffdce9;
+      background: rgba(12, 5, 12, 0.65);
+      border: 1.5px dashed rgba(255, 198, 224, 0.55);
+      padding: 3px 9px;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.7);
+      flex-shrink: 0;
+    }
+
+    .close-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: none;
+    }
+
+    .letter-body {
+      font-size: clamp(0.84rem, 3.3vw, 0.94rem);
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #fff2f8;
+      min-height: 120px;
+    }
+
+    .letter-ps {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px dotted rgba(255, 198, 224, 0.38);
+      font-size: clamp(0.76rem, 2.95vw, 0.84rem);
+      line-height: 1.55;
+      color: #e4c6d7;
+      font-style: italic;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+
+    .letter-ps.visible {
+      opacity: 1;
+    }
+
+    .letter-foot {
+      margin-top: 14px;
+      font-size: 0.68rem;
+      color: rgba(255, 198, 224, 0.55);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Tiny corner DIY metadata stamp echoing the ascii sketch vibe */
+    .corner-note {
+      position: fixed;
+      left: calc(env(safe-area-inset-left, 0px) + 12px);
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+      font-size: 0.62rem;
+      color: rgba(255, 200, 224, 0.32);
+      letter-spacing: 0.03em;
+      pointer-events: none;
+      z-index: 4;
+      display: none;
+    }
+
+    @media (min-width: 600px) {
+      .corner-note {
+        display: block;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <header class="hud-top" id="hudTop">
+    <h1 class="title-tag">Happy Birthday SIS 😹<span class="cursor">_</span></h1>
+  </header>
+
+  <button type="button" class="replay-btn" id="replayBtn" aria-label="Replay opening animation" title="Replay">↻</button>
+
+  <div class="hud-bottom" id="hudBottom">
+    <div class="hint">click around patakhon ke liye</div>
+    <button type="button" class="open-btn" id="openBtn">[ open letter ]</button>
+  </div>
+
+  <div class="corner-note" id="cornerNote">//optimize badme for fone v2.01</div>
+
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="letterTitle">
+    <div class="letter-card" id="letterCard">
+      <div class="letter-header">
+        <div class="letter-title" id="letterTitle">// Happy Birthday SIS 😹</div>
+        <button type="button" class="close-btn" id="closeBtn">[x]</button>
+      </div>
+      <div class="letter-body" id="letterBody"></div>
+      <div class="letter-ps" id="letterPs"></div>
+      <div class="letter-foot">
+        <span>-- tap outside to close --</span>
+        <span id="typeState">typing...</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      // Verbatim birthday message & P.S.
+      const LETTER_TEXT =
+        "WELL you're ALREADY 19???' THATS CRAAZY. Wishing you the happiest birthday and a year filled with laughter, smiles and lots of happiness. I hope this year treats you better than the last AS IT SHOULD. You know kehte hain agar kisi cheez ko dil se chaho, toh poori kainaat usse tumse milane ki koshish mein lag jaati hai. Now idk if its true but you should try it, no? Above all, I hope I was a good friend and I'll try to be better obv. ENJOY UR DAY BE KHUSH ALWAYS EVERYWHERE. HAPPY BIRTHDAY YIPEEE";
+      const LETTER_PS =
+        "P.S: It took me some time to actually get this card to work so I hope you like it.";
+
+      const CINEMATIC_MS = 6600;
+      const MONO_FONT = '"JetBrains Mono","Fira Code","Cascadia Mono","SFMono-Regular",Menlo,Consolas,"Courier New",monospace';
+
+      // Canvas setup
+      const canvas = document.getElementById("scene");
+      const ctx = canvas.getContext("2d", { alpha: true });
+
+      const hudTop = document.getElementById("hudTop");
+      const hudBottom = document.getElementById("hudBottom");
+      const replayBtn = document.getElementById("replayBtn");
+      const openBtn = document.getElementById("openBtn");
+      const closeBtn = document.getElementById("closeBtn");
+      const modalBackdrop = document.getElementById("modalBackdrop");
+      const letterCard = document.getElementById("letterCard");
+      const letterBody = document.getElementById("letterBody");
+      const letterPs = document.getElementById("letterPs");
+      const typeState = document.getElementById("typeState");
+      const cornerNote = document.getElementById("cornerNote");
+
+      let W = 0, H = 0, DPR = 1;
+      let bouquetCx = 0, bouquetCy = 0, bouquetScale = 1;
+
+      // Deterministic pseudo-random helper for stable handmade geometry
+      function hash2(x, y) {
+        const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+        return s - Math.floor(s);
+      }
+
+      function clamp(v, a, b) {
+        return v < a ? a : (v > b ? b : v);
+      }
+
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      function easeOutCubic(t) {
+        const u = 1 - clamp(t, 0, 1);
+        return 1 - u * u * u;
+      }
+
+      function easeOutBack(t) {
+        const x = clamp(t, 0, 1);
+        const c1 = 1.70158;
+        const c3 = c1 + 1;
+        return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+      }
+
+      function easeInOutCubic(t) {
+        const x = clamp(t, 0, 1);
+        return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+      }
+
+      // Color ramp interpolation
+      function samplePalette(stops, t) {
+        const x = clamp(t, 0, 1);
+        for (let i = 0; i < stops.length - 1; i++) {
+          const [t0, c0] = stops[i];
+          const [t1, c1] = stops[i + 1];
+          if (x >= t0 && x <= t1) {
+            const k = (x - t0) / (t1 - t0 || 1);
+            const r = Math.round(lerp(c0[0], c1[0], k));
+            const g = Math.round(lerp(c0[1], c1[1], k));
+            const b = Math.round(lerp(c0[2], c1[2], k));
+            return `rgb(${r},${g},${b})`;
+          }
+        }
+        const last = stops[stops.length - 1][1];
+        return `rgb(${last[0]},${last[1]},${last[2]})`;
+      }
+
+      // walls.ascii inspired directional character picker
+      const RAMP = " .,:;i1tfLCG08@x#%";
+      const RAMP_SOFT = " .:-=+*o#%@";
+
+      function pickAsciiChar(light, across, down, edgeThresh, ramp) {
+        const ax = Math.abs(across);
+        const ay = Math.abs(down);
+        if (ax + ay > edgeThresh) {
+          if (ax > 2 * ay) return "|";
+          if (ay > 2 * ax) return "-";
+          return across * down > 0 ? "/" : "\\";
+        }
+        const k = Math.min(ramp.length - 1, Math.floor(clamp(light, 0, 1) * ramp.length));
+        return ramp.charAt(k);
+      }
+
+      // Palettes
+      const LILY_PAL = [
+        [0.0, [98, 18, 62]],
+        [0.35, [210, 56, 132]],
+        [0.68, [255, 134, 196]],
+        [0.88, [255, 206, 232]],
+        [1.0, [255, 248, 224]]
+      ];
+      const LILY_CORE = [
+        [0.0, [196, 114, 48]],
+        [0.55, [255, 210, 96]],
+        [1.0, [255, 250, 218]]
+      ];
+      const ROSE_PAL = [
+        [0.0, [70, 8, 24]],
+        [0.3, [158, 16, 48]],
+        [0.62, [226, 46, 86]],
+        [0.86, [255, 128, 158]],
+        [1.0, [255, 212, 222]]
+      ];
+      const DAISY_PETAL = [
+        [0.0, [138, 122, 164]],
+        [0.4, [218, 210, 236]],
+        [0.8, [252, 249, 255]],
+        [1.0, [255, 255, 255]]
+      ];
+      const DAISY_CENTER = [
+        [0.0, [164, 80, 16]],
+        [0.5, [238, 158, 34]],
+        [1.0, [255, 238, 122]]
+      ];
+      const LILAC_PAL = [
+        [0.0, [82, 42, 136]],
+        [0.42, [162, 108, 224]],
+        [0.78, [220, 184, 255]],
+        [1.0, [249, 238, 255]]
+      ];
+      const STEM_PAL = [
+        [0.0, [22, 82, 42]],
+        [0.45, [54, 158, 78]],
+        [0.82, [118, 228, 136]],
+        [1.0, [196, 255, 202]]
+      ];
+
+      // Bouquet definition in normalized coordinates (x in [-1,1], y in [-1,1])
+      // Base tie point at (0, 0.86)
+      const FLOWERS_DEF = [
+        // Pink lilies (heroes)
+        { type: "lily", x: 0.02, y: -0.58, r: 0.30, rot: -0.10, start: 2150, dur: 1150, baseX: 0.00, ctrlX: -0.05, ctrlY: 0.24, swayAmt: 0.032, swayPh: 0.4 },
+        { type: "lily", x: -0.56, y: -0.24, r: 0.265, rot: -0.42, start: 2550, dur: 1100, baseX: -0.05, ctrlX: -0.26, ctrlY: 0.30, swayAmt: 0.04, swayPh: 1.5 },
+        { type: "lily", x: 0.56, y: -0.20, r: 0.26, rot: 0.36, start: 2850, dur: 1080, baseX: 0.05, ctrlX: 0.24, ctrlY: 0.30, swayAmt: 0.038, swayPh: 2.3 },
+
+        // Crimson velvet roses
+        { type: "rose", x: -0.22, y: -0.09, r: 0.20, rot: 0.2, start: 3150, dur: 980, baseX: -0.03, ctrlX: -0.12, ctrlY: 0.38, swayAmt: 0.028, swayPh: 3.1 },
+        { type: "rose", x: 0.27, y: 0.06, r: 0.185, rot: -0.35, start: 3420, dur: 960, baseX: 0.03, ctrlX: 0.14, ctrlY: 0.44, swayAmt: 0.03, swayPh: 4.0 },
+
+        // White daisies
+        { type: "daisy", x: -0.46, y: -0.58, r: 0.15, rot: 0.14, start: 3650, dur: 820, baseX: -0.04, ctrlX: -0.32, ctrlY: 0.14, swayAmt: 0.044, swayPh: 0.9 },
+        { type: "daisy", x: 0.46, y: -0.54, r: 0.148, rot: -0.2, start: 3820, dur: 820, baseX: 0.04, ctrlX: 0.30, ctrlY: 0.16, swayAmt: 0.042, swayPh: 2.8 },
+        { type: "daisy", x: -0.40, y: 0.22, r: 0.135, rot: 0.45, start: 3980, dur: 760, baseX: -0.04, ctrlX: -0.22, ctrlY: 0.56, swayAmt: 0.034, swayPh: 5.1 },
+
+        // Lilac accent buds
+        { type: "lilac", x: -0.27, y: -0.66, r: 0.115, rot: -0.25, start: 4080, dur: 760, baseX: -0.02, ctrlX: -0.18, ctrlY: 0.08, swayAmt: 0.048, swayPh: 1.9 },
+        { type: "lilac", x: 0.29, y: -0.63, r: 0.112, rot: 0.26, start: 4200, dur: 760, baseX: 0.02, ctrlX: 0.17, ctrlY: 0.08, swayAmt: 0.048, swayPh: 3.7 },
+        { type: "lilac", x: 0.72, y: 0.12, r: 0.105, rot: 0.58, start: 4320, dur: 740, baseX: 0.06, ctrlX: 0.36, ctrlY: 0.48, swayAmt: 0.04, swayPh: 0.2 },
+        { type: "lilac", x: 0.43, y: 0.31, r: 0.095, rot: 0.42, start: 4440, dur: 720, baseX: 0.04, ctrlX: 0.22, ctrlY: 0.58, swayAmt: 0.036, swayPh: 4.6 }
+      ];
+
+      // Extra decorative leaf blades branching from stems
+      const LEAVES_DEF = [
+        { p0: [-0.04, 0.56], p1: [-0.30, 0.44], p2: [-0.50, 0.40], w: 0.048, start: 1650 },
+        { p0: [0.04, 0.54], p1: [0.30, 0.44], p2: [0.54, 0.42], w: 0.046, start: 1750 },
+        { p0: [-0.06, 0.34], p1: [-0.40, 0.12], p2: [-0.66, 0.06], w: 0.052, start: 1920 },
+        { p0: [0.06, 0.32], p1: [0.38, 0.14], p2: [0.68, 0.00], w: 0.050, start: 2040 },
+        { p0: [-0.02, 0.68], p1: [-0.20, 0.58], p2: [-0.34, 0.60], w: 0.038, start: 1520 },
+        { p0: [0.02, 0.66], p1: [0.22, 0.56], p2: [0.36, 0.58], w: 0.038, start: 1580 }
+      ];
+
+      // Flower field generators return { light, colorKind, mask } for local coords (u, v) in [-1, 1]
+      function evalFlower(type, u, v, seed) {
+        const d = Math.hypot(u, v);
+        const ang = Math.atan2(v, u);
+
+        if (type === "lily") {
+          // 6 pointed recurved star petals with midrib + warm center throat
+          const petals = 6;
+          const wave = Math.cos(ang * petals);
+          const sharp = Math.pow(Math.max(0, 0.5 + 0.5 * wave), 1.35);
+          const outerR = 0.22 + 0.72 * sharp + 0.04 * Math.sin(ang * 3 + seed);
+          if (d > outerR) return null;
+
+          const normR = d / outerR;
+          const midrib = Math.pow(Math.max(0, wave), 8) * (1 - normR * 0.45);
+          const ridge = 0.28 * Math.exp(-Math.pow((normR - 0.52) * 3.1, 2));
+          let l = (1 - normR * 0.72) * 0.68 + midrib * 0.42 + ridge * 0.22;
+          l += (hash2(u * 29 + seed, v * 29) - 0.5) * 0.06;
+
+          if (d < 0.22) {
+            const coreL = clamp(0.6 + (1 - d / 0.22) * 0.42 + 0.14 * Math.sin(ang * 12), 0, 1);
+            return { l: coreL, color: samplePalette(LILY_CORE, coreL), glow: "#ffe494" };
+          }
+          // Subtle freckle spots inside throat
+          if (d < 0.42 && hash2(Math.round(u * 16), Math.round(v * 16)) > 0.87) {
+            return { l: 0.92, color: "#ffd884", glow: "#ff9bc8" };
+          }
+          // Tiny protruding anther dots
+          const stamenAng = ((ang + Math.PI) / (Math.PI * 2)) * 6;
+          if (d > 0.20 && d < 0.34 && Math.abs(stamenAng - Math.round(stamenAng)) < 0.07) {
+            return { l: 0.95, color: "#fffae0", glow: "#ffd278" };
+          }
+          return { l: clamp(l, 0.12, 1), color: samplePalette(LILY_PAL, clamp(l, 0, 1)), glow: "#ff72b6" };
+        }
+
+        if (type === "rose") {
+          // Layered spiral velvet rose
+          const wob = 0.07 * Math.sin(ang * 5 + seed) + 0.04 * Math.cos(ang * 3 - seed);
+          const outerR = 0.88 + wob;
+          if (d > outerR) return null;
+
+          const nr = d / outerR;
+          const spiral = Math.sin(nr * 17.5 + ang * 2.2 + 0.65 * Math.cos(ang * 3 + seed));
+          const petalCup = Math.max(0, 0.5 + 0.5 * spiral);
+          const foldEdge = Math.pow(petalCup, 2.2);
+          let l = 0.16 + nr * 0.25 + foldEdge * 0.58 + (1 - nr) * 0.12;
+          l += (hash2(u * 23, v * 23 + seed) - 0.5) * 0.05;
+          // Deepen very center bud shadow
+          if (nr < 0.18) l *= 0.65 + nr * 1.4;
+          return { l: clamp(l, 0.08, 1), color: samplePalette(ROSE_PAL, clamp(l, 0, 1)), glow: "#e6325f" };
+        }
+
+        if (type === "daisy") {
+          // Clean cheerful radial petals + warm honey center
+          const centerR = 0.29;
+          if (d <= centerR) {
+            const cn = d / centerR;
+            const bump = 0.12 * Math.sin(u * 38) * Math.cos(v * 38);
+            const cl = clamp(0.88 - cn * 0.45 + bump, 0.2, 1);
+            return { l: cl, color: samplePalette(DAISY_CENTER, cl), glow: "#ffc846" };
+          }
+          const petals = 13;
+          const pw = Math.cos(ang * petals + seed * 0.4);
+          const tip = Math.pow(Math.max(0, 0.5 + 0.5 * pw), 0.78);
+          const outerR = 0.34 + 0.60 * tip;
+          if (d > outerR) return null;
+          // Slight separation gap between petals
+          if (pw < -0.58 && d > 0.36) return null;
+
+          const nr = (d - centerR) / (outerR - centerR || 1);
+          const pl = clamp(0.45 + (1 - Math.abs(nr - 0.48)) * 0.42 + pw * 0.18, 0.25, 1);
+          return { l: pl, color: samplePalette(DAISY_PETAL, pl), glow: "#e6def8" };
+        }
+
+        if (type === "lilac") {
+          // Sprig of 7 tiny 4-petal lilac blossoms/buds
+          const buds = [
+            [0.0, 0.0, 0.34],
+            [-0.42, -0.26, 0.28],
+            [0.42, -0.22, 0.27],
+            [-0.36, 0.34, 0.27],
+            [0.36, 0.30, 0.26],
+            [0.0, -0.54, 0.26],
+            [0.04, 0.54, 0.24]
+          ];
+          let best = null;
+          for (let i = 0; i < buds.length; i++) {
+            const [bx, by, br] = buds[i];
+            const dx = u - bx;
+            const dy = v - by;
+            const bd = Math.hypot(dx, dy);
+            const ba = Math.atan2(dy, dx);
+            const petalShape = br * (0.72 + 0.32 * Math.max(0, Math.cos(ba * 4 + i * 1.1)));
+            if (bd <= petalShape) {
+              const l = clamp(0.32 + (1 - bd / petalShape) * 0.66 + (hash2(u * 21, v * 21) - 0.5) * 0.08, 0.15, 1);
+              if (!best || l > best.l) {
+                best = { l, color: samplePalette(LILAC_PAL, l), glow: "#c992ff" };
+              }
+            }
+          }
+          return best;
+        }
+        return null;
+      }
+
+      // Build offscreen ASCII sprite for a flower (plus soft halo sprite and flicker cell list)
+      function buildFlowerSprite(def, idx, scalePx) {
+        const halfPx = Math.max(26, Math.ceil(def.r * scalePx * 1.18));
+        const size = halfPx * 2;
+        const cellW = def.type === "lilac" ? 5.6 : (def.type === "daisy" ? 5.8 : 6.0);
+        const cellH = def.type === "lilac" ? 6.6 : (def.type === "daisy" ? 6.9 : 7.2);
+        const cols = Math.max(12, Math.floor(size / cellW));
+        const rows = Math.max(10, Math.floor(size / cellH));
+
+        // 1) Precompute light grid for real edge gradients
+        const grid = new Array(rows * cols).fill(null);
+        const lights = new Float32Array(rows * cols);
+        for (let r = 0; r < rows; r++) {
+          const v = ((r + 0.5) / rows) * 2 - 1;
+          for (let c = 0; c < cols; c++) {
+            const u = ((c + 0.5) / cols) * 2 - 1;
+            const res = evalFlower(def.type, u, v, idx * 1.73 + 0.5);
+            const i = r * cols + c;
+            if (res) {
+              grid[i] = res;
+              lights[i] = res.l;
+            }
+          }
+        }
+
+        // 2) Render crisp ASCII characters onto offscreen canvas
+        const off = document.createElement("canvas");
+        off.width = Math.ceil(size * DPR);
+        off.height = Math.ceil(size * DPR);
+        const octx = off.getContext("2d");
+        octx.scale(DPR, DPR);
+
+        const fontSize = Math.max(7, cellH * 1.04);
+        octx.font = `700 ${fontSize.toFixed(1)}px ${MONO_FONT}`;
+        octx.textAlign = "center";
+        octx.textBaseline = "middle";
+
+        const glowTint =
+          def.type === "lily" ? "rgba(255,112,182,0.18)" :
+          def.type === "rose" ? "rgba(230,42,88,0.20)" :
+          def.type === "daisy" ? "rgba(232,226,255,0.16)" :
+          "rgba(192,134,255,0.18)";
+
+        const flickerCells = [];
+        const ramp = def.type === "daisy" ? RAMP_SOFT : RAMP;
+        const edgeThresh = def.type === "lily" ? 0.36 : def.type === "rose" ? 0.32 : 0.34;
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const i = r * cols + c;
+            const cell = grid[i];
+            if (!cell) continue;
+
+            const lL = c > 0 ? lights[i - 1] : 0;
+            const lR = c < cols - 1 ? lights[i + 1] : 0;
+            const lU = r > 0 ? lights[i - cols] : 0;
+            const lD = r < rows - 1 ? lights[i + cols] : 0;
+
+            const ch = pickAsciiChar(cell.l, lR - lL, lD - lU, edgeThresh, ramp);
+            const px = (c + 0.5) * (size / cols);
+            const py = (r + 0.5) * (size / rows);
+
+            octx.fillStyle = cell.color;
+            octx.fillText(ch, px, py);
+
+            if (cell.l > 0.72 && hash2(c * 3.1 + idx, r * 7.3) > 0.84) {
+              flickerCells.push({ x: px - halfPx, y: py - halfPx, ch, color: cell.color });
+            }
+          }
+        }
+
+        // 3) Build soft additive halo canvas (no ctx.filter dependency — works on ALL iOS/Android!)
+        const glowPad = Math.ceil(size * 0.25);
+        const glowSize = size + glowPad * 2;
+        const gOff = document.createElement("canvas");
+        gOff.width = Math.max(64, Math.ceil(glowSize * 0.5));
+        gOff.height = Math.max(64, Math.ceil(glowSize * 0.5));
+        const gctx = gOff.getContext("2d");
+        const gHalf = gOff.width / 2;
+        const grad = gctx.createRadialGradient(gHalf, gHalf, gHalf * 0.08, gHalf, gHalf, gHalf * 0.92);
+        grad.addColorStop(0, glowTint.replace(/0\.\d+\)$/, "0.42)"));
+        grad.addColorStop(0.5, glowTint);
+        grad.addColorStop(1, "rgba(0,0,0,0)");
+        gctx.fillStyle = grad;
+        gctx.fillRect(0, 0, gOff.width, gOff.height);
+
+        return {
+          def,
+          sprite: off,
+          glow: gOff,
+          size,
+          halfPx,
+          glowSize,
+          flickerCells,
+          fontSize
+        };
+      }
+
+      // Build stems & leaves as lists of ASCII points so they can literally GROW during the cinematic!
+      let flowerSprites = [];
+      let stemsData = [];
+      let leavesData = [];
+      let stemFontSize = 9;
+
+      function bezierPoint(p0, p1, p2, t) {
+        const u = 1 - t;
+        return [
+          u * u * p0[0] + 2 * u * t * p1[0] + t * t * p2[0],
+          u * u * p0[1] + 2 * u * t * p1[1] + t * t * p2[1]
+        ];
+      }
+
+      function bezierTangent(p0, p1, p2, t) {
+        return [
+          2 * (1 - t) * (p1[0] - p0[0]) + 2 * t * (p2[0] - p1[0]),
+          2 * (1 - t) * (p1[1] - p0[1]) + 2 * t * (p2[1] - p1[1])
+        ];
+      }
+
+      function rebuildBouquetAssets() {
+        // Fit bouquet nicely on narrow portrait phones AND wide desktop screens
+        const minSide = Math.min(W, H);
+        if (H > W) {
+          bouquetScale = Math.min(W * 0.50, H * 0.34);
+          bouquetCx = W * 0.5;
+          bouquetCy = H * 0.50;
+        } else {
+          bouquetScale = Math.min(minSide * 0.44, 340);
+          bouquetCx = W * 0.5;
+          bouquetCy = H * 0.51;
+        }
+
+        stemFontSize = clamp(Math.round(bouquetScale * 0.040), 7.5, 11.5);
+
+        flowerSprites = FLOWERS_DEF.map((def, idx) => buildFlowerSprite(def, idx, bouquetScale));
+
+        // Build curved stem ASCII segments from base (bx, 0.88) to flower center
+        stemsData = FLOWERS_DEF.map((def, idx) => {
+          const p0 = [def.baseX, 0.88];
+          const p1 = [def.ctrlX, def.ctrlY];
+          const p2 = [def.x, def.y];
+          const steps = 38;
+          const pts = [];
+          for (let s = 0; s <= steps; s++) {
+            const t = s / steps;
+            const [nx, ny] = bezierPoint(p0, p1, p2, t);
+            const [tx, ty] = bezierTangent(p0, p1, p2, t);
+            const ang = Math.atan2(ty, tx);
+            // Stem edge char based on tangent direction
+            let ch = "|";
+            if (Math.abs(tx) > Math.abs(ty) * 0.35) {
+              ch = tx < 0 ? "\\" : "/";
+            }
+            if (s % 4 === 0) ch = t > 0.5 ? ":" : "i";
+            const light = clamp(0.35 + Math.sin(t * Math.PI) * 0.45 + (hash2(s, idx) - 0.5) * 0.25, 0.12, 0.95);
+            pts.push({
+              nx, ny, t, ch,
+              color: samplePalette(STEM_PAL, light),
+              side: (s % 2 === 0 ? 1 : -1) * 0.008,
+              ch2: hash2(idx, s * 2.1) > 0.5 ? ";" : "1"
+            });
+          }
+          // Stem starts growing shortly after seed ignition
+          const start = 620 + idx * 85;
+          const dur = 1280 + (1 - (def.y + 0.7) / 1.1) * 260;
+          return { p0, p1, p2, pts, start, dur, endDef: def };
+        });
+
+        // Build emerald leaves
+        leavesData = LEAVES_DEF.map((ld, idx) => {
+          const pts = [];
+          const steps = 18;
+          for (let s = 0; s <= steps; s++) {
+            const t = s / steps;
+            const [nx, ny] = bezierPoint(ld.p0, ld.p1, ld.p2, t);
+            const [tx, ty] = bezierTangent(ld.p0, ld.p1, ld.p2, t);
+            const len = Math.hypot(tx, ty) || 1;
+            const px = -ty / len;
+            const py = tx / len;
+            const halfW = Math.sin(t * Math.PI) * ld.w;
+            const rows = Math.max(1, Math.round(halfW / 0.017));
+            for (let k = -rows; k <= rows; k++) {
+              const frac = rows === 0 ? 0 : k / rows;
+              const ox = nx + px * frac * halfW;
+              const oy = ny + py * frac * halfW;
+              const edge = Math.abs(frac) > 0.7;
+              const ch = edge ? (tx * ty > 0 ? "\\" : "/") : (k === 0 ? "-" : "~");
+              const l = clamp(0.26 + (1 - Math.abs(frac)) * 0.52 + t * 0.18, 0.15, 0.96);
+              pts.push({ nx: ox, ny: oy, t, ch, color: samplePalette(STEM_PAL, l) });
+            }
+          }
+          return { pts, start: ld.start, dur: 900, idx };
+        });
+      }
+
+      function resize() {
+        W = window.innerWidth;
+        H = window.innerHeight;
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.floor(W * DPR));
+        canvas.height = Math.max(1, Math.floor(H * DPR));
+        canvas.style.width = W + "px";
+        canvas.style.height = H + "px";
+        rebuildBouquetAssets();
+      }
+
+      // Ambient drifting pollen/dust sparkles
+      const ambientDust = [];
+      for (let i = 0; i < 36; i++) {
+        ambientDust.push({
+          x: Math.random(),
+          y: Math.random(),
+          vx: (Math.random() - 0.5) * 0.008,
+          vy: -0.006 - Math.random() * 0.012,
+          ch: [".", "*", "+", ":", "°"][i % 5],
+          ph: Math.random() * Math.PI * 2,
+          col: i % 3 === 0 ? "#ffb8db" : (i % 3 === 1 ? "#ffe7a3" : "#d9beff")
+        });
+      }
+
+      // Interactive Fireworks + ASCII Cakes + ASCII Balloons!
+      const rockets = [];
+      const sparks = [];
+      const asciiPopups = []; // ASCII cakes & balloons spawned right after each firework explodes
+
+      const FW_PALETTES = [
+        ["#ff8bc2", "#ffd6ea", "#ff4f9a"],
+        ["#ffe082", "#fff6d6", "#ff9e44"],
+        ["#d1a3ff", "#f3e5ff", "#a45cff"],
+        ["#89f0b0", "#e0fff0", "#45d48a"],
+        ["#ff8888", "#ffd4c2", "#ff526f"],
+        ["#8ee6ff", "#e0f9ff", "#4ebdff"]
+      ];
+
+      const SPARK_CHARS = ["*", "+", "x", "o", ".", "~", "^", "#", "@", "!"];
+
+      const ASCII_CAKES = [
+        [
+          "   i  i  i",
+          "  _|__|__|_",
+          " | *  ~  * |",
+          " |~-~-~-~-~|",
+          " [=========]"
+        ],
+        [
+          "    ,  ,  ,",
+          "   [=======]",
+          "   | o o o |",
+          "  [~~~~~~~~~]",
+          "  |_________|"
+        ]
+      ];
+
+      const ASCII_BALLOON_BIG = [
+        "  ___ ",
+        " / * \\",
+        " \\___/",
+        "   |  ",
+        "  /   "
+      ];
+
+      const ASCII_BALLOON_SM = [
+        "  _  ",
+        " (o) ",
+        "  |  ",
+        "  \\  "
+      ];
+
+      function spawnCakeAndBalloons(x, y, palette) {
+        // Clamp slightly inside viewport edges so ASCII stays visible on narrow phones
+        const safeX = clamp(x, 68, W - 68);
+        const safeY = clamp(y, 88, H - 96);
+
+        // One glowing ASCII cake right at the burst center
+        const cakeLines = ASCII_CAKES[Math.floor(Math.random() * ASCII_CAKES.length)];
+        asciiPopups.push({
+          kind: "cake",
+          x: safeX,
+          y: safeY + 8,
+          vx: (Math.random() - 0.5) * 8,
+          vy: -12,
+          lines: cakeLines,
+          color: palette[1],
+          accent: "#ffe082",
+          age: 0,
+          life: 4.1,
+          phase: Math.random() * Math.PI * 2,
+          fontSize: clamp(Math.round(W * 0.028), 10, 12.5)
+        });
+
+        // 2-3 floating ASCII balloons drifting upward out of the explosion
+        const bCount = Math.random() > 0.45 ? 3 : 2;
+        for (let i = 0; i < bCount; i++) {
+          const offsetAngle = (i - (bCount - 1) / 2) * 0.9 + (Math.random() - 0.5) * 0.3;
+          const bx = clamp(safeX + Math.sin(offsetAngle) * (34 + Math.random() * 20), 34, W - 34);
+          const by = clamp(safeY - 12 + Math.cos(offsetAngle) * -10, 56, H - 64);
+          const bPal = FW_PALETTES[Math.floor(Math.random() * FW_PALETTES.length)];
+          asciiPopups.push({
+            kind: "balloon",
+            x: bx,
+            y: by,
+            vx: Math.sin(offsetAngle) * 18 + (Math.random() - 0.5) * 12,
+            vy: -38 - Math.random() * 28,
+            lines: i % 2 === 0 ? ASCII_BALLOON_BIG : ASCII_BALLOON_SM,
+            color: bPal[0],
+            accent: bPal[1],
+            age: 0,
+            life: 4.4 + Math.random() * 0.9,
+            phase: Math.random() * Math.PI * 2,
+            fontSize: clamp(Math.round(W * 0.026), 9.5, 11.5)
+          });
+        }
+      }
+
+      function explodeFirework(x, y, withToys = true) {
+        const pal = FW_PALETTES[Math.floor(Math.random() * FW_PALETTES.length)];
+        const count = W < 500 ? 44 : 62;
+        const ringCount = 14;
+
+        // Primary starburst sparks
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+          const spd = 75 + Math.random() * 165;
+          sparks.push({
+            x, y,
+            px: x, py: y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            ch: SPARK_CHARS[Math.floor(Math.random() * SPARK_CHARS.length)],
+            color: pal[Math.floor(Math.random() * pal.length)],
+            age: 0,
+            life: 0.72 + Math.random() * 0.58,
+            drag: 0.962,
+            grav: 118
+          });
+        }
+
+        // Inner bright ASCII ring
+        for (let i = 0; i < ringCount; i++) {
+          const ang = (Math.PI * 2 * i) / ringCount;
+          const spd = 48 + Math.random() * 24;
+          sparks.push({
+            x, y,
+            px: x, py: y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            ch: i % 2 === 0 ? "o" : "*",
+            color: "#ffffff",
+            age: 0,
+            life: 0.42 + Math.random() * 0.2,
+            drag: 0.93,
+            grav: 30
+          });
+        }
+
+        // Trigger glowing ASCII cake & floating balloons right as the burst opens
+        if (withToys) {
+          spawnCakeAndBalloons(x, y, pal);
+        }
+      }
+
+      function launchInteractiveBurst(x, y) {
+        // Snap launch: tiny rising flash (0.14s) OR instant explode if near top so phone taps feel instant!
+        if (y < H * 0.16) {
+          explodeFirework(x, y, true);
+          return;
+        }
+        const pal = FW_PALETTES[Math.floor(Math.random() * FW_PALETTES.length)];
+        rockets.push({
+          x,
+          y: Math.min(H - 12, y + 72),
+          tx: x,
+          ty: y,
+          color: pal[1],
+          age: 0,
+          dur: 0.15,
+          withToys: true
+        });
+      }
+
+      // Opening cinematic state
+      let cineStartMs = performance.now();
+      let cineFinished = false;
+      let openingBurstsFired = [false, false, false];
+      let modalOpen = false;
+      let typeTimer = null;
+
+      function resetCinematic() {
+        cineStartMs = performance.now();
+        cineFinished = false;
+        openingBurstsFired = [false, false, false];
+        hudTop.classList.remove("visible");
+        hudBottom.classList.remove("visible");
+        replayBtn.classList.remove("visible");
+        // Clear lingering interactive bursts on replay
+        rockets.length = 0;
+        sparks.length = 0;
+        asciiPopups.length = 0;
+      }
+
+      // Pointer handling (multi-touch ready, zero double-firing)
+      canvas.addEventListener("pointerdown", (e) => {
+        if (modalOpen) return;
+        e.preventDefault();
+        launchInteractiveBurst(e.clientX, e.clientY);
+      }, { passive: false });
+
+      // Letter modal + typewriter
+      function startTypewriter() {
+        if (typeTimer) clearInterval(typeTimer);
+        letterBody.textContent = "";
+        letterPs.textContent = LETTER_PS;
+        letterPs.classList.remove("visible");
+        typeState.textContent = "typing...";
+
+        let i = 0;
+        typeTimer = setInterval(() => {
+          const chunk = 2; // smooth brisk pacing
+          i += chunk;
+          letterBody.textContent = LETTER_TEXT.slice(0, i);
+          if (i >= LETTER_TEXT.length) {
+            clearInterval(typeTimer);
+            typeTimer = null;
+            letterBody.textContent = LETTER_TEXT;
+            letterPs.classList.add("visible");
+            typeState.textContent = "[done]";
+          }
+        }, 20);
+      }
+
+      function finishTypewriterInstant() {
+        if (typeTimer) {
+          clearInterval(typeTimer);
+          typeTimer = null;
+        }
+        letterBody.textContent = LETTER_TEXT;
+        letterPs.textContent = LETTER_PS;
+        letterPs.classList.add("visible");
+        typeState.textContent = "[done]";
+      }
+
+      function openLetter() {
+        modalOpen = true;
+        modalBackdrop.classList.add("open");
+        startTypewriter();
+      }
+
+      function closeLetter() {
+        modalOpen = false;
+        modalBackdrop.classList.remove("open");
+        if (typeTimer) {
+          clearInterval(typeTimer);
+          typeTimer = null;
+        }
+      }
+
+      openBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openLetter();
+      });
+
+      closeBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        closeLetter();
+      });
+
+      modalBackdrop.addEventListener("click", (e) => {
+        if (e.target === modalBackdrop) {
+          closeLetter();
+        }
+      });
+
+      letterCard.addEventListener("click", () => {
+        if (typeTimer) finishTypewriterInstant();
+      });
+
+      replayBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        resetCinematic();
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && modalOpen) closeLetter();
+      });
+
+      // Main animation loop (uncapped native refresh rate, delta clamped)
+      let lastMs = performance.now();
+
+      function render(nowMs) {
+        const dt = Math.min(0.05, Math.max(0.001, (nowMs - lastMs) / 1000));
+        lastMs = nowMs;
+        const elapsed = nowMs - cineStartMs;
+        const tSec = nowMs * 0.001;
+
+        // Fire choreographed opening sky bursts during cinematic (no cakes yet so bouquet shines, final burst gets one!)
+        if (!openingBurstsFired[0] && elapsed >= 4550) {
+          openingBurstsFired[0] = true;
+          explodeFirework(W * 0.22, H * 0.21, false);
+        }
+        if (!openingBurstsFired[1] && elapsed >= 5050) {
+          openingBurstsFired[1] = true;
+          explodeFirework(W * 0.78, H * 0.23, false);
+        }
+        if (!openingBurstsFired[2] && elapsed >= 5600) {
+          openingBurstsFired[2] = true;
+          explodeFirework(W * 0.50, H * 0.14, true);
+        }
+
+        // Reveal UI cleanly right as cinematic settles
+        if (!cineFinished && elapsed >= CINEMATIC_MS - 350) {
+          cineFinished = true;
+          hudTop.classList.add("visible");
+          hudBottom.classList.add("visible");
+          replayBtn.classList.add("visible");
+        }
+
+        // Subtle camera pull-back during cinematic (1.28x close-up down to 1.0x framing)
+        let camScale = 1.0;
+        let camShiftY = 0;
+        if (elapsed < CINEMATIC_MS) {
+          if (elapsed < 2200) {
+            // Focus slightly closer to seed & growing stems
+            camScale = lerp(1.30, 1.18, easeInOutCubic(elapsed / 2200));
+            camShiftY = lerp(-bouquetScale * 0.26, -bouquetScale * 0.06, easeInOutCubic(elapsed / 2200));
+          } else {
+            const p = easeInOutCubic((elapsed - 2200) / (CINEMATIC_MS - 2200));
+            camScale = lerp(1.18, 1.0, p);
+            camShiftY = lerp(-bouquetScale * 0.06, 0, p);
+          }
+        }
+
+        // Clear with subtle dark transparent tint (clean crisp ASCII, zero smear)
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        ctx.clearRect(0, 0, W, H);
+
+        // 1) Faint ambient drifting dust
+        ctx.font = `600 10px ${MONO_FONT}`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        for (let i = 0; i < ambientDust.length; i++) {
+          const d = ambientDust[i];
+          d.x = (d.x + d.vx * dt + 1) % 1;
+          d.y = (d.y + d.vy * dt + 1) % 1;
+          const a = 0.14 + 0.18 * (0.5 + 0.5 * Math.sin(tSec * 1.4 + d.ph));
+          ctx.globalAlpha = a * clamp(elapsed / 1200, 0.2, 1);
+          ctx.fillStyle = d.col;
+          ctx.fillText(d.ch, d.x * W, d.y * H);
+        }
+        ctx.globalAlpha = 1;
+
+        // Transform into camera-framed bouquet space
+        ctx.save();
+        ctx.translate(bouquetCx, bouquetCy + camShiftY);
+        ctx.scale(camScale, camScale);
+
+        // 2) Seed ignition (0.0s - 1.2s)
+        const baseScreenX = 0;
+        const baseScreenY = 0.88 * bouquetScale;
+        if (elapsed < 1700) {
+          const seedIn = easeOutCubic(clamp(elapsed / 320, 0, 1));
+          const seedOut = 1 - easeInOutCubic(clamp((elapsed - 950) / 750, 0, 1));
+          const sAlpha = seedIn * seedOut;
+          const pulse = 1 + 0.18 * Math.sin(tSec * 14);
+          const sr = (18 + 26 * seedIn) * pulse;
+
+          const sg = ctx.createRadialGradient(baseScreenX, baseScreenY, 2, baseScreenX, baseScreenY, sr * 2.1);
+          sg.addColorStop(0, `rgba(255, 252, 224, ${0.88 * sAlpha})`);
+          sg.addColorStop(0.4, `rgba(128, 255, 162, ${0.42 * sAlpha})`);
+          sg.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = sg;
+          ctx.beginPath();
+          ctx.arc(baseScreenX, baseScreenY, sr * 2.1, 0, Math.PI * 2);
+          ctx.fill();
+
+          // ASCII ignition ring
+          ctx.fillStyle = `rgba(220, 255, 226, ${sAlpha})`;
+          ctx.font = `700 13px ${MONO_FONT}`;
+          ctx.fillText("*", baseScreenX, baseScreenY);
+          const ringR = 14 + (elapsed / 1200) * 60;
+          ctx.globalAlpha = sAlpha * 0.72;
+          ctx.font = `700 10px ${MONO_FONT}`;
+          const ringChars = [".", "*", "+", "~"];
+          for (let k = 0; k < 8; k++) {
+            const ka = (Math.PI * 2 * k) / 8 + tSec * 1.4;
+            ctx.fillText(ringChars[k % 4], baseScreenX + Math.cos(ka) * ringR, baseScreenY + Math.sin(ka) * ringR * 0.55);
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        // Gentle idle breathing sway after stems grow
+        const swayOn = easeInOutCubic(clamp((elapsed - 3200) / 1800, 0, 1));
+
+        // 3) Draw growing curved emerald stems
+        ctx.font = `700 ${stemFontSize}px ${MONO_FONT}`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        for (let i = 0; i < stemsData.length; i++) {
+          const st = stemsData[i];
+          const p = clamp((elapsed - st.start) / st.dur, 0, 1);
+          if (p <= 0) continue;
+          const easedP = easeOutCubic(p);
+          const def = st.endDef;
+          const swayOffset = swayOn * Math.sin(tSec * 1.15 + def.swayPh) * def.swayAmt * bouquetScale;
+
+          for (let j = 0; j < st.pts.length; j++) {
+            const pt = st.pts[j];
+            if (pt.t > easedP) break;
+            const px = pt.nx * bouquetScale + swayOffset * (pt.t * pt.t);
+            const py = pt.ny * bouquetScale;
+            ctx.fillStyle = pt.color;
+            ctx.fillText(pt.ch, px, py);
+            if (j % 3 === 1 && pt.t < 0.85) {
+              ctx.globalAlpha = 0.72;
+              ctx.fillText(pt.ch2, px + pt.side * bouquetScale, py + 1);
+              ctx.globalAlpha = 1;
+            }
+          }
+
+          // Glowing tip spark while stem is actively growing
+          if (p > 0 && p < 0.99) {
+            const [tx, ty] = bezierPoint(st.p0, st.p1, st.p2, easedP);
+            const gx = tx * bouquetScale;
+            const gy = ty * bouquetScale;
+            ctx.fillStyle = "#e8ffe8";
+            ctx.fillText("*", gx, gy);
+            ctx.globalAlpha = 0.45;
+            ctx.fillStyle = "#8dffaa";
+            ctx.fillText("+", gx + 4, gy - 3);
+            ctx.globalAlpha = 1;
+          }
+        }
+
+        // 4) Draw emerald leaves
+        ctx.font = `700 ${Math.max(7.5, stemFontSize - 0.5)}px ${MONO_FONT}`;
+        for (let i = 0; i < leavesData.length; i++) {
+          const lf = leavesData[i];
+          const p = clamp((elapsed - lf.start) / lf.dur, 0, 1);
+          if (p <= 0) continue;
+          const ep = easeOutCubic(p);
+          const swayLeaf = swayOn * Math.sin(tSec * 1.0 + i) * 0.012 * bouquetScale;
+          for (let j = 0; j < lf.pts.length; j++) {
+            const pt = lf.pts[j];
+            if (pt.t > ep) continue;
+            ctx.fillStyle = pt.color;
+            ctx.fillText(pt.ch, pt.nx * bouquetScale + swayLeaf * pt.t, pt.ny * bouquetScale);
+          }
+        }
+
+        // 5) Draw flower heads (pre-baked ASCII sprites + soft additive halos + subtle live flicker)
+        const shimmerPos = elapsed > 4250 && elapsed < 5700 ? lerp(-1.1, 1.1, (elapsed - 4250) / 1450) : -99;
+
+        for (let i = 0; i < flowerSprites.length; i++) {
+          const fs = flowerSprites[i];
+          const def = fs.def;
+          const rawP = clamp((elapsed - def.start) / def.dur, 0, 1);
+          if (rawP <= 0) continue;
+
+          const bloomScale = easeOutBack(rawP);
+          const alpha = clamp(rawP * 1.8, 0, 1);
+          const breath = 1 + swayOn * Math.sin(tSec * 1.3 + def.swayPh) * 0.022;
+          const swayX = swayOn * Math.sin(tSec * 1.15 + def.swayPh) * def.swayAmt * bouquetScale;
+          const swayRot = swayOn * Math.cos(tSec * 0.95 + def.swayPh) * 0.038;
+
+          const fx = def.x * bouquetScale + swayX;
+          const fy = def.y * bouquetScale;
+
+          // Unfold rotation while blooming
+          const rot = def.rot + (1 - easeOutCubic(rawP)) * -0.45 + swayRot;
+          const drawScale = bloomScale * breath;
+
+          // Shimmer highlight sweep boost
+          const distShimmer = Math.abs((def.x + def.y * 0.5) - shimmerPos);
+          const shimmerBoost = distShimmer < 0.34 ? (1 - distShimmer / 0.34) * 0.48 : 0;
+
+          ctx.save();
+          ctx.translate(fx, fy);
+          ctx.rotate(rot);
+          ctx.scale(drawScale, drawScale);
+
+          // Soft pre-baked halo (additive glow without shadowBlur!)
+          ctx.globalCompositeOperation = "lighter";
+          ctx.globalAlpha = alpha * (0.68 + shimmerBoost * 0.95);
+          ctx.drawImage(fs.glow, -fs.glowSize / 2, -fs.glowSize / 2, fs.glowSize, fs.glowSize);
+          ctx.globalCompositeOperation = "source-over";
+
+          // Crisp cached ASCII flower sprite
+          ctx.globalAlpha = alpha;
+          ctx.drawImage(fs.sprite, -fs.halfPx, -fs.halfPx, fs.size, fs.size);
+
+          // Organic DIY ASCII flicker on a tiny subset of bright cells
+          if (rawP > 0.65 && fs.flickerCells.length > 0) {
+            ctx.font = `700 ${fs.fontSize.toFixed(1)}px ${MONO_FONT}`;
+            const altChars = ["*", "+", "@", "x", "#"];
+            for (let k = 0; k < fs.flickerCells.length; k++) {
+              const fc = fs.flickerCells[k];
+              const pulse = Math.sin(tSec * 7.2 + k * 2.7 + i * 1.9);
+              if (pulse > 0.72 || shimmerBoost > 0.18) {
+                ctx.fillStyle = pulse > 0.90 || shimmerBoost > 0.25 ? "#ffffff" : fc.color;
+                const ch = pulse > 0.88 ? altChars[(k + Math.floor(tSec * 8)) % altChars.length] : fc.ch;
+                ctx.fillText(ch, fc.x, fc.y);
+              }
+            }
+          }
+
+          ctx.restore();
+        }
+
+        ctx.restore();
+
+        // 6) Update & draw rising firework rockets
+        for (let i = rockets.length - 1; i >= 0; i--) {
+          const rk = rockets[i];
+          rk.age += dt;
+          const p = clamp(rk.age / rk.dur, 0, 1);
+          const cy = lerp(rk.y, rk.ty, easeOutCubic(p));
+          ctx.fillStyle = rk.color;
+          ctx.font = `700 13px ${MONO_FONT}`;
+          ctx.fillText("^", rk.tx, cy);
+          ctx.globalAlpha = 0.55;
+          ctx.fillText("|", rk.tx, cy + 11);
+          ctx.globalAlpha = 0.28;
+          ctx.fillText(".", rk.tx, cy + 21);
+          ctx.globalAlpha = 1;
+
+          if (p >= 1) {
+            explodeFirework(rk.tx, rk.ty, rk.withToys);
+            rockets.splice(i, 1);
+          }
+        }
+
+        // 7) Update & draw firework ASCII sparks with fading trails
+        ctx.font = `700 12px ${MONO_FONT}`;
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const s = sparks[i];
+          s.age += dt;
+          if (s.age >= s.life) {
+            sparks.splice(i, 1);
+            continue;
+          }
+          s.px = s.x;
+          s.py = s.y;
+          s.vx *= Math.pow(s.drag, dt * 60);
+          s.vy = s.vy * Math.pow(s.drag, dt * 60) + s.grav * dt;
+          s.x += s.vx * dt;
+          s.y += s.vy * dt;
+
+          const remain = 1 - s.age / s.life;
+          // Crisp trail stroke
+          ctx.strokeStyle = s.color;
+          ctx.globalAlpha = remain * 0.48;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(s.px, s.py);
+          ctx.lineTo(s.x, s.y);
+          ctx.stroke();
+
+          // Glowing ASCII spark character
+          ctx.globalAlpha = remain;
+          ctx.fillStyle = remain > 0.78 ? "#ffffff" : s.color;
+          ctx.fillText(s.ch, s.x, s.y);
+        }
+        ctx.globalAlpha = 1;
+
+        // 8) Update & draw ASCII cakes & balloons popped from explosions!
+        ctx.textAlign = "left";
+        for (let i = asciiPopups.length - 1; i >= 0; i--) {
+          const p = asciiPopups[i];
+          p.age += dt;
+          if (p.age >= p.life) {
+            asciiPopups.splice(i, 1);
+            continue;
+          }
+
+          const fadeIn = easeOutCubic(clamp(p.age / 0.24, 0, 1));
+          const fadeOut = 1 - easeInOutCubic(clamp((p.age - p.life * 0.66) / (p.life * 0.34), 0, 1));
+          const alpha = fadeIn * fadeOut;
+
+          if (p.kind === "balloon") {
+            p.x += (p.vx + Math.sin(p.age * 3.1 + p.phase) * 14) * dt;
+            p.y += p.vy * dt;
+            p.vx *= Math.pow(0.95, dt * 60);
+          } else {
+            // Cake gently pops upward then settles/bobs in place
+            p.x += p.vx * dt;
+            p.y += p.vy * dt * Math.max(0, 1 - p.age * 1.4);
+            p.y += Math.sin(p.age * 3.8 + p.phase) * 10 * dt;
+            p.vx *= Math.pow(0.90, dt * 60);
+          }
+
+          const popScale = p.age < 0.25 ? easeOutBack(p.age / 0.25) : 1.0;
+          const lh = p.fontSize * 1.15;
+          const maxCols = Math.max(...p.lines.map((l) => l.length));
+          const boxW = maxCols * p.fontSize * 0.62;
+          const boxH = p.lines.length * lh;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.scale(popScale, popScale);
+          ctx.font = `700 ${p.fontSize}px ${MONO_FONT}`;
+          ctx.globalAlpha = alpha;
+
+          // Subtle dark backing for readability over bright flowers
+          ctx.fillStyle = "rgba(8, 3, 10, 0.56)";
+          ctx.fillRect(-boxW / 2 - 4, -boxH / 2 - 3, boxW + 8, boxH + 6);
+
+          for (let r = 0; r < p.lines.length; r++) {
+            let line = p.lines[r];
+            // Flicker candle flame on the cake top row!
+            if (p.kind === "cake" && r === 0) {
+              const flame = Math.sin(tSec * 16 + p.phase) > 0 ? "^" : "*";
+              line = line.replace(/[,i]/g, flame);
+              ctx.fillStyle = Math.sin(tSec * 18 + p.phase) > 0 ? "#fff5b0" : p.accent;
+            } else if (p.kind === "cake" && r === 2) {
+              ctx.fillStyle = "#ff9bc9";
+            } else {
+              ctx.fillStyle = r <= 2 ? p.color : p.accent;
+            }
+            ctx.fillText(line, -boxW / 2, -boxH / 2 + (r + 0.5) * lh);
+          }
+          ctx.restore();
+        }
+        ctx.textAlign = "center";
+        ctx.globalAlpha = 1;
+
+        requestAnimationFrame(render);
+      }
+
+      // Initialize & handle resize cleanly
+      resize();
+      window.addEventListener("resize", () => {
+        resize();
+      });
+
+      // Tiny corner info
+      const totalCharsHint = "//optimize badme for fone v2.01";
+      if (cornerNote) cornerNote.textContent = totalCharsHint;
+
+      requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>
